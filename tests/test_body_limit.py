@@ -4,6 +4,7 @@ import asyncio
 import json
 from collections.abc import Iterable
 
+import pytest
 from fastapi.testclient import TestClient
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
@@ -33,9 +34,13 @@ class Recorder:
 
 
 def post(
-    app: ASGIApp, chunks: Iterable[bytes], content_length: int | None = None
+    app: ASGIApp,
+    chunks: Iterable[bytes],
+    content_length: int | None = None,
+    method: str = "POST",
+    path: str = "/notes",
 ) -> tuple[int, int]:
-    """POST /notes chunk by chunk. Return the status and how many chunks were read.
+    """Send a request, POST /notes unless told otherwise, chunk by chunk. Return the status and how many chunks were read.
 
     Driven through ASGI directly, because TestClient hands over a body in one piece.
     """
@@ -46,10 +51,10 @@ def post(
         "type": "http",
         "asgi": {"version": "3.0"},
         "http_version": "1.1",
-        "method": "POST",
+        "method": method,
         "scheme": "http",
-        "path": "/notes",
-        "raw_path": b"/notes",
+        "path": path,
+        "raw_path": path.encode(),
         "root_path": "",
         "query_string": b"",
         "headers": headers,
@@ -161,3 +166,23 @@ def test_post_notes_exactly_at_the_limit_is_not_rejected(client: TestClient) -> 
     response = client.post("/notes", content=body, headers=JSON_HEADERS)
 
     assert response.status_code != 413
+
+
+@pytest.mark.parametrize("chunked", [False, True])
+def test_put_note_above_the_limit_answers_413_and_keeps_the_note(
+    client: TestClient, chunked: bool
+) -> None:
+    created = client.post("/notes", json={"titel": "bleibt"}).json()
+    path = f"/notes/{created['id']}"
+    body = oversized_note()
+
+    if chunked:
+        chunks = [body[start : start + 65_536] for start in range(0, len(body), 65_536)]
+        status, _ = post(client.app, chunks, method="PUT", path=path)
+    else:
+        response = client.put(path, content=body, headers=JSON_HEADERS)
+        status = response.status_code
+        assert response.json() == {"detail": "Request body too large"}
+
+    assert status == 413
+    assert client.get(path).json() == created
