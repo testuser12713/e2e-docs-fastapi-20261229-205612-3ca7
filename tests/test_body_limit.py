@@ -10,6 +10,7 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from app.body_limit import BodySizeLimitMiddleware
 from app.models import MAX_BODY_BYTES
+from tests.conftest import API_KEY
 
 LIMIT = 10
 JSON_HEADERS = {"content-type": "application/json"}
@@ -44,7 +45,7 @@ def post(
 
     Driven through ASGI directly, because TestClient hands over a body in one piece.
     """
-    headers = [(b"content-type", b"application/json")]
+    headers = [(b"content-type", b"application/json"), (b"x-api-key", API_KEY.encode())]
     if content_length is not None:
         headers.append((b"content-length", str(content_length).encode()))
     scope: Scope = {

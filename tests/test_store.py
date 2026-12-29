@@ -12,6 +12,7 @@ from app.config import Settings
 from app.main import create_app
 from app.models import NoteCreate
 from app.store import NoteStore
+from tests.conftest import AUTH_HEADERS
 
 HUGE = 10**30
 SERVER_ERROR = {"detail": "Internal server error"}
@@ -40,21 +41,21 @@ def test_app_uses_the_configured_file(database_path: Path) -> None:
 
 def test_note_survives_a_restart(database_path: Path) -> None:
     body = {"titel": "Einkauf", "inhalt": "Milch\nund Brot ü", "tags": ["b", "a"]}
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         created = client.post("/notes", json=body).json()
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         assert client.get(f"/notes/{created['id']}").json() == created
         assert client.get("/notes").json() == [created]
 
 
 def test_newest_id_is_not_reused_after_a_restart() -> None:
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         client.post("/notes", json={"titel": "bleibt"})
         newest = client.post("/notes", json={"titel": "weg"}).json()["id"]
         assert client.delete(f"/notes/{newest}").status_code == 204
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         assert client.post("/notes", json={"titel": "neu"}).json()["id"] > newest
 
 
@@ -71,7 +72,7 @@ def test_creation_time_is_utc_and_unchanged_after_reopening(database_path: Path)
 @pytest.mark.parametrize("length", [100, 10_000])
 def test_delete_removes_the_content_from_the_file(database_path: Path, length: int) -> None:
     marker = "Zyxomarker"
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         body = {"titel": marker, "inhalt": (marker * length)[:length], "tags": [marker]}
         note_id = client.post("/notes", json=body).json()["id"]
         assert marker.encode() in database_bytes(database_path)
@@ -136,7 +137,7 @@ def test_tag_filter_compares_whole_tags_with_special_characters(database_path: P
 
 def test_sql_metacharacters_are_stored_verbatim() -> None:
     hostile = "'; DROP TABLE notes;--"
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         kept = client.post("/notes", json={"titel": "bleibt"}).json()
         body = {"titel": hostile, "inhalt": hostile, "tags": [hostile]}
         created = client.post("/notes", json=body).json()
@@ -173,7 +174,7 @@ def test_database_failure_leaks_nothing(
         database_path.write_bytes(b"not a database " * 100)
     body = {"titel": "Erika Beispiel"} if method == "POST" else None
 
-    with caplog.at_level(logging.DEBUG), TestClient(app) as client:
+    with caplog.at_level(logging.DEBUG), TestClient(app, headers=AUTH_HEADERS) as client:
         response = client.request(method, path, json=body)
 
     assert response.status_code == 500

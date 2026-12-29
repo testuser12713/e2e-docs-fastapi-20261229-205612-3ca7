@@ -7,6 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.main import create_app
+from tests.conftest import AUTH_HEADERS
 
 NOT_FOUND = {"detail": "Note not found"}
 
@@ -73,7 +74,7 @@ def test_invalid_id_is_rejected_without_quoting_it(client: TestClient, method: s
 
 def test_put_replaces_the_note_and_survives_a_restart() -> None:
     body = {"titel": "Neu", "inhalt": "Anderer Text", "tags": ["b", "c"]}
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         created = _create(client, "Alt")
         other = _create(client, "Andere")
 
@@ -83,7 +84,7 @@ def test_put_replaces_the_note_and_survives_a_restart() -> None:
         assert response.status_code == 200
         assert response.json() == expected
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         assert client.get(f"/notes/{created['id']}").json() == expected
         assert client.get("/notes").json() == [expected, other]
 
@@ -166,7 +167,7 @@ def test_put_removes_the_old_content_from_the_files(database_path: Path, length:
         files = database_path.parent.glob(f"{database_path.name}*")
         return b"".join(file.read_bytes() for file in files)
 
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         body = {"titel": marker, "inhalt": (marker * length)[:length], "tags": [marker]}
         note_id = client.post("/notes", json=body).json()["id"]
         _create(client, "Nachbar")
