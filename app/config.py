@@ -10,3 +10,4 @@ class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="NOTES_", env_ignore_empty=True)
 
     app_name: str = "Notes API"
+    database_path: str = "notes.db"
