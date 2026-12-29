@@ -1,0 +1,667 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.7",
+  "serialNumber": "urn:uuid:bf9f8e75-a963-4219-8320-bc0e3352faa5",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-29T20:11:21Z",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "author": "anchore",
+          "name": "syft",
+          "version": "1.51.1"
+        },
+        {
+          "type": "application",
+          "name": "office-crew",
+          "description": "packages read from the product's installed environment where no lockfile pins them"
+        }
+      ]
+    },
+    "component": {
+      "bom-ref": "20e1156615475b2f",
+      "type": "file",
+      "name": "e2e-docs-fastapi-20261229-205612-3ca7"
+    }
+  },
+  "components": [
+    {
+      "bom-ref": "pkg:github/actions/checkout@v4?package-id=fa2e67b8c20f75f3",
+      "type": "library",
+      "name": "actions/checkout",
+      "version": "v4",
+      "cpe": "cpe:2.3:a:actions\\/checkout:actions\\/checkout:v4:*:*:*:*:*:*:*",
+      "purl": "pkg:github/actions/checkout@v4",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "github-actions-usage-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "github-action"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "github-actions-use-statement"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/.github/workflows/ci.yml"
+        }
+      ]
+    },
+    {
+      "bom-ref": "pkg:github/actions/setup-python@v5?package-id=0ac68409cceaeece",
+      "type": "library",
+      "name": "actions/setup-python",
+      "version": "v5",
+      "cpe": "cpe:2.3:a:actions\\/setup-python:actions\\/setup-python:v5:*:*:*:*:*:*:*",
+      "purl": "pkg:github/actions/setup-python@v5",
+      "properties": [
+        {
+          "name": "syft:package:foundBy",
+          "value": "github-actions-usage-cataloger"
+        },
+        {
+          "name": "syft:package:type",
+          "value": "github-action"
+        },
+        {
+          "name": "syft:package:metadataType",
+          "value": "github-actions-use-statement"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:actions\\/setup-python:actions\\/setup_python:v5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:actions\\/setup_python:actions\\/setup-python:v5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:actions\\/setup_python:actions\\/setup_python:v5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:actions\\/setup:actions\\/setup-python:v5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:cpe23",
+          "value": "cpe:2.3:a:actions\\/setup:actions\\/setup_python:v5:*:*:*:*:*:*:*"
+        },
+        {
+          "name": "syft:location:0:path",
+          "value": "/.github/workflows/ci.yml"
+        }
+      ]
+    },
+    {
+      "bom-ref": "7561d461b00ff11d",
+      "type": "file",
+      "name": "./.github/workflows/ci.yml",
+      "hashes": [
+        {
+          "alg": "SHA-1",
+          "content": "c85db502302cc21777beec1fbb7280e5255cb0b3"
+        },
+        {
+          "alg": "SHA-256",
+          "content": "f2780d9db8e12f64b6dc130935dab6e751c758bd8436d552f5e6ca8c4827831f"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "annotated-doc",
+      "version": "0.0.7",
+      "purl": "pkg:pypi/annotated-doc@0.0.7",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "annotated-types",
+      "version": "0.9.0",
+      "purl": "pkg:pypi/annotated-types@0.9.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "anyio",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/anyio@4.16.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "click",
+      "version": "8.5.1",
+      "purl": "pkg:pypi/click@8.5.1",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "fastapi",
+      "version": "0.170.3",
+      "purl": "pkg:pypi/fastapi@0.170.3",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "h11",
+      "version": "0.16.0",
+      "purl": "pkg:pypi/h11@0.16.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "httpcore2",
+      "version": "2.18.4",
+      "purl": "pkg:pypi/httpcore2@2.18.4",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "httpx2",
+      "version": "2.18.4",
+      "purl": "pkg:pypi/httpx2@2.18.4",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "BSD-3-Clause AND MIT"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "idna",
+      "version": "3.22",
+      "purl": "pkg:pypi/idna@3.22",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "iniconfig",
+      "version": "2.3.1",
+      "purl": "pkg:pypi/iniconfig@2.3.1",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "opentelemetry-api",
+      "version": "1.46.2",
+      "purl": "pkg:pypi/opentelemetry-api@1.46.2",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "Apache-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "packaging",
+      "version": "26.4",
+      "purl": "pkg:pypi/packaging@26.4",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "Apache-2.0 OR BSD-2-Clause"
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pluggy",
+      "version": "1.7.0",
+      "purl": "pkg:pypi/pluggy@1.7.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic",
+      "version": "2.14.4",
+      "purl": "pkg:pypi/pydantic@2.14.4",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic_core",
+      "version": "2.50.5",
+      "purl": "pkg:pypi/pydantic-core@2.50.5",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pydantic-settings",
+      "version": "2.16.4",
+      "purl": "pkg:pypi/pydantic-settings@2.16.4",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "Pygments",
+      "version": "2.21.1",
+      "purl": "pkg:pypi/pygments@2.21.1",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-2-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "pytest",
+      "version": "9.2.0",
+      "purl": "pkg:pypi/pytest@9.2.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "python-dotenv",
+      "version": "1.2.5",
+      "purl": "pkg:pypi/python-dotenv@1.2.5",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "starlette",
+      "version": "1.11.2",
+      "purl": "pkg:pypi/starlette@1.11.2",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "truststore",
+      "version": "0.10.5",
+      "purl": "pkg:pypi/truststore@0.10.5",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "typing_extensions",
+      "version": "4.16.0",
+      "purl": "pkg:pypi/typing-extensions@4.16.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "PSF-2.0"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "typing-inspection",
+      "version": "0.4.5",
+      "purl": "pkg:pypi/typing-inspection@0.4.5",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "uvicorn",
+      "version": "0.58.0",
+      "purl": "pkg:pypi/uvicorn@0.58.0",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    }
+  ]
+}
