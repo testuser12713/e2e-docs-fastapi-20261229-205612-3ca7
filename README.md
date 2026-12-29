@@ -1,6 +1,6 @@
 # Notizen-API
 
-Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme Notizen anlegen, auflisten, nach Tag filtern, einzeln abrufen, ersetzen und löschen. Wer Notizen anlegen, ersetzen oder löschen will, braucht den API-Key, lesen geht ohne. Die Notizen werden in einer SQLite-Datenbank gespeichert und sind deshalb auch nach einem Neustart noch da.
+Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme Notizen anlegen, auflisten, durchsuchen, nach Tag filtern, einzeln abrufen, ersetzen und löschen. Wer Notizen anlegen, ersetzen oder löschen will, braucht den API-Key, lesen geht ohne. Die Notizen werden in einer SQLite-Datenbank gespeichert und sind deshalb auch nach einem Neustart noch da.
 
 ## Technik
 
@@ -15,6 +15,7 @@ Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme N
 - Notizen mit Titel, Inhalt und Tags anlegen
 - Notizen in der Reihenfolge ihres Anlegens seitenweise auflisten
 - die Liste auf einen Tag einschränken
+- Titel und Inhalt ohne Rücksicht auf Groß- und Kleinschreibung durchsuchen
 - eine Notiz über ihre `id` abrufen, ersetzen oder löschen
 - Notizen über Neustarts hinweg behalten
 - Anlegen, Ersetzen und Löschen mit einem API-Key schützen
@@ -40,7 +41,7 @@ python -m uvicorn app.main:app --no-access-log --host 127.0.0.1 --port 8000
 
 In der PowerShell setzt du den Schlüssel mit `$env:API_KEY = python -c "import secrets; print(secrets.token_hex(32))"`. Wer schreiben soll, bekommt denselben Wert, in einer zweiten Shell musst du ihn also erneut setzen (`echo "$API_KEY"` zeigt ihn an).
 
-Antwortet `http://127.0.0.1:8000/health` mit `{"status":"ok"}`, läuft der Server. `--no-access-log` gehört zum Startbefehl, weil das Zugriffsprotokoll sonst jeden Pfad samt Query-Parameter mitschreibt, also auch den Tag, nach dem gefiltert wird.
+Antwortet `http://127.0.0.1:8000/health` mit `{"status":"ok"}`, läuft der Server. `--no-access-log` schaltet das Zugriffsprotokoll ab. Lässt du es weg, protokolliert der Server die Pfade ohne Query-Parameter, weil die Anwendung diese vorher entfernt und damit weder Suchtext noch Tag im Log landen.
 
 Einen eigenen Build-Schritt gibt es nicht. Für den Produktivbetrieb startest du denselben Befehl und setzt `--host` und `--port` passend zu deiner Umgebung. Lesen verlangt keinen Schlüssel, wer die API erreicht, kann also alle Notizen lesen. Der Schlüssel wird unverschlüsselt übertragen, solange vor der Anwendung kein HTTPS liegt.
 
@@ -80,7 +81,7 @@ Die maschinenlesbare Beschreibung der Schnittstelle liegt unter `/openapi.json`.
 | --- | --- |
 | `GET /health` | 200 |
 | `POST /notes` | 201 mit der Notiz, 401 ohne gültigen Schlüssel, 422 bei ungültiger Eingabe, 413 bei zu großem Body |
-| `GET /notes` | 200 mit einer Liste von Notizen, 422 bei ungültigem `limit` oder `offset` |
+| `GET /notes` | 200 mit einer Liste von Notizen, 422 bei ungültigem `limit` oder `offset` oder zu langem `q` |
 | `GET /notes/{note_id}` | 200 mit der Notiz, 404 bei unbekannter `id` |
 | `PUT /notes/{note_id}` | 200 mit der geänderten Notiz, 401 ohne gültigen Schlüssel, 404 bei unbekannter `id`, 422 oder 413 wie bei `POST /notes` |
 | `DELETE /notes/{note_id}` | 204 ohne Inhalt, 401 ohne gültigen Schlüssel, 404 bei unbekannter `id` |
@@ -124,19 +125,23 @@ Antwort (201):
 curl http://127.0.0.1:8000/notes
 curl "http://127.0.0.1:8000/notes?tag=privat"
 curl "http://127.0.0.1:8000/notes?limit=10&offset=20"
+curl -G http://127.0.0.1:8000/notes --data-urlencode "q=Äpfel" -d "tag=privat"
 ```
 
 | Parameter | Standardwert | Bedeutung |
 | --- | --- | --- |
+| `q` | keiner | nur Notizen, deren Titel oder Inhalt diesen Text enthält, höchstens 200 Zeichen |
 | `tag` | keiner | nur Notizen mit diesem Tag |
 | `limit` | 20 | höchstens so viele Notizen, von 1 bis 100 |
 | `offset` | 0 | so viele Notizen werden übersprungen, mindestens 0 |
 
 Die Notizen sind nach `id` aufsteigend sortiert, `limit` und `offset` gelten nach dem Filtern. Liegt `offset` hinter der letzten Notiz, ist die Liste leer. Werte außerhalb der Grenzen beantwortet die API mit 422.
 
+Die Suche mit `q` beachtet Groß- und Kleinschreibung nicht, auch bei Umlauten, `q=ÄPFEL` findet also „äpfel“. Jedes Zeichen steht für sich selbst, auch `%` und `_`. Ein leeres `q` filtert nichts, und zusammen mit `tag` muss eine Notiz beide Bedingungen erfüllen.
+
 Der Tag muss genau übereinstimmen, auch in Groß- und Kleinschreibung. Die Antwort (200) ist eine Liste von Notizen in der oben gezeigten Form, ohne Treffer `[]`.
 
-Ein Tag steht als Query-Parameter in der Adresse. Verwende deshalb keine Namen, E-Mail-Adressen oder Telefonnummern als Tags.
+Suchtext und Tag stehen als Query-Parameter in der Adresse. Ein Proxy vor der Anwendung kann sie deshalb mitprotokollieren, stelle sein Protokoll entsprechend ein und verwende keine Namen, E-Mail-Adressen oder Telefonnummern als Tags.
 
 ### Eine Notiz ersetzen
 
