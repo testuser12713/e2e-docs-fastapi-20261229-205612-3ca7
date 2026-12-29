@@ -1,6 +1,6 @@
 # Notizen-API
 
-Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme Notizen anlegen, auflisten, nach Tag filtern, einzeln abrufen, ersetzen und löschen. Die Notizen werden in einer SQLite-Datenbank gespeichert und sind deshalb auch nach einem Neustart noch da.
+Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme Notizen anlegen, auflisten, nach Tag filtern, einzeln abrufen, ersetzen und löschen. Wer Notizen anlegen, ersetzen oder löschen will, braucht den API-Key, lesen geht ohne. Die Notizen werden in einer SQLite-Datenbank gespeichert und sind deshalb auch nach einem Neustart noch da.
 
 ## Technik
 
@@ -17,6 +17,7 @@ Die Notizen-API ist eine kleine REST-Schnittstelle, über die andere Programme N
 - die Liste auf einen Tag einschränken
 - eine Notiz über ihre `id` abrufen, ersetzen oder löschen
 - Notizen über Neustarts hinweg behalten
+- Anlegen, Ersetzen und Löschen mit einem API-Key schützen
 - Längen und Anzahl der Eingaben begrenzen
 - Zustand über `/health` abfragen
 
@@ -30,13 +31,18 @@ pip install -r requirements.txt
 
 ## Starten
 
+Ohne die Variable `API_KEY` startet die Anwendung nicht, einen Standardschlüssel gibt es nicht. Erzeuge einen Schlüssel und behalte ihn in der Shell, aus der du den Server startest:
+
 ```bash
+export API_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
 python -m uvicorn app.main:app --no-access-log --host 127.0.0.1 --port 8000
 ```
 
+In der PowerShell setzt du den Schlüssel mit `$env:API_KEY = python -c "import secrets; print(secrets.token_hex(32))"`. Wer schreiben soll, bekommt denselben Wert, in einer zweiten Shell musst du ihn also erneut setzen (`echo "$API_KEY"` zeigt ihn an).
+
 Antwortet `http://127.0.0.1:8000/health` mit `{"status":"ok"}`, läuft der Server. `--no-access-log` gehört zum Startbefehl, weil das Zugriffsprotokoll sonst jeden Pfad samt Query-Parameter mitschreibt, also auch den Tag, nach dem gefiltert wird.
 
-Einen eigenen Build-Schritt gibt es nicht. Für den Produktivbetrieb startest du denselben Befehl und setzt `--host` und `--port` passend zu deiner Umgebung. Die API hat keine Anmeldung, wer sie erreicht, kann also alle Notizen lesen, ändern und löschen.
+Einen eigenen Build-Schritt gibt es nicht. Für den Produktivbetrieb startest du denselben Befehl und setzt `--host` und `--port` passend zu deiner Umgebung. Lesen verlangt keinen Schlüssel, wer die API erreicht, kann also alle Notizen lesen. Der Schlüssel wird unverschlüsselt übertragen, solange vor der Anwendung kein HTTPS liegt.
 
 ## Tests
 
@@ -48,6 +54,7 @@ python -m pytest
 
 | Variable | Standardwert | Bedeutung |
 | --- | --- | --- |
+| `API_KEY` | keiner, Pflicht | Schlüssel für alle schreibenden Anfragen. Fehlt er oder ist er leer, bricht der Start mit einer Meldung ab, die `API_KEY` nennt. |
 | `NOTES_APP_NAME` | `Notes API` | Name der Anwendung, erscheint als Titel in `/openapi.json`. Ein leerer Wert zählt wie nicht gesetzt. |
 | `NOTES_DATABASE_PATH` | `notes.db` | Pfad der SQLite-Datenbankdatei. Ein relativer Pfad gilt ab dem Verzeichnis, in dem du den Server startest. Ein leerer Wert zählt wie nicht gesetzt. |
 
@@ -59,21 +66,30 @@ Fehlen die Datei oder ihre Tabellen, legt die Anwendung sie beim Start an; das V
 
 ## Verwendung
 
+`POST /notes`, `PUT /notes/{note_id}` und `DELETE /notes/{note_id}` verlangen den Schlüssel im Header `X-API-Key`. Fehlt er oder ist er falsch, antwortet die API mit 401 und ändert nichts:
+
+```json
+{"detail": "Invalid or missing API key"}
+```
+
+Geprüft wird der Schlüssel vor allem anderen, ohne ihn ergibt also auch ein ungültiger oder zu großer Body oder eine unbekannte `id` 401. Die `GET`-Anfragen brauchen keinen Schlüssel. Die curl-Beispiele unten lesen ihn aus der Shell-Variable `API_KEY`.
+
 Die maschinenlesbare Beschreibung der Schnittstelle liegt unter `/openapi.json`. Interaktive Dokumentationsseiten (`/docs`, `/redoc`) sind abgeschaltet, weil sie Skripte von fremden Servern laden. Pfade gelten genau wie angegeben, ein Schrägstrich am Ende führt zu 404.
 
 | Methode und Pfad | Antwort |
 | --- | --- |
 | `GET /health` | 200 |
-| `POST /notes` | 201 mit der Notiz, 422 bei ungültiger Eingabe, 413 bei zu großem Body |
+| `POST /notes` | 201 mit der Notiz, 401 ohne gültigen Schlüssel, 422 bei ungültiger Eingabe, 413 bei zu großem Body |
 | `GET /notes` | 200 mit einer Liste von Notizen, 422 bei ungültigem `limit` oder `offset` |
 | `GET /notes/{note_id}` | 200 mit der Notiz, 404 bei unbekannter `id` |
-| `PUT /notes/{note_id}` | 200 mit der geänderten Notiz, 404 bei unbekannter `id`, 422 oder 413 wie bei `POST /notes` |
-| `DELETE /notes/{note_id}` | 204 ohne Inhalt, 404 bei unbekannter `id` |
+| `PUT /notes/{note_id}` | 200 mit der geänderten Notiz, 401 ohne gültigen Schlüssel, 404 bei unbekannter `id`, 422 oder 413 wie bei `POST /notes` |
+| `DELETE /notes/{note_id}` | 204 ohne Inhalt, 401 ohne gültigen Schlüssel, 404 bei unbekannter `id` |
 
 ### Eine Notiz anlegen
 
 ```bash
 curl -X POST http://127.0.0.1:8000/notes \
+  -H "X-API-Key: $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"titel": "Einkauf", "inhalt": "Milch und Brot", "tags": ["privat"]}'
 ```
@@ -126,6 +142,7 @@ Ein Tag steht als Query-Parameter in der Adresse. Verwende deshalb keine Namen, 
 
 ```bash
 curl -X PUT http://127.0.0.1:8000/notes/1 \
+  -H "X-API-Key: $API_KEY" \
   -H "Content-Type: application/json" \
   -d '{"titel": "Einkauf", "inhalt": "Nur Brot", "tags": ["privat"]}'
 ```
@@ -150,7 +167,7 @@ Eine unbekannte oder gelöschte `id` ergibt 404, ein ungültiger oder zu großer
 
 ```bash
 curl http://127.0.0.1:8000/notes/1
-curl -X DELETE http://127.0.0.1:8000/notes/1
+curl -X DELETE http://127.0.0.1:8000/notes/1 -H "X-API-Key: $API_KEY"
 ```
 
 Bei einer unbekannten `id` lautet die Antwort (404):

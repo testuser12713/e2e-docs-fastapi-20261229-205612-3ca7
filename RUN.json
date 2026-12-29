@@ -19,7 +19,10 @@
         "${PORT}"
       ],
       "port": 8000,
-      "env": { "NOTES_DATABASE_PATH": { "dev": "notes.db" } },
+      "env": {
+        "API_KEY": { "generate": "hex", "bytes": 32 },
+        "NOTES_DATABASE_PATH": { "dev": "notes.db" }
+      },
       "health": { "path": "/health", "expect_status": [200] },
       "test": [["${python}", "-m", "pytest"]]
     }

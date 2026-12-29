@@ -22,6 +22,7 @@ from app.models import (
     NoteCreate,
 )
 from app.store import NoteStore
+from tests.conftest import AUTH_HEADERS
 
 
 def test_settings_default(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -35,7 +36,7 @@ def test_settings_override_changes_title(monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv("NOTES_APP_NAME", "Team Notes")
 
     assert Settings().app_name == "Team Notes"
-    with TestClient(create_app()) as client:
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
         assert client.get("/openapi.json").json()["info"]["title"] == "Team Notes"
 
 
