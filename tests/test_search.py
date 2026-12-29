@@ -186,3 +186,27 @@ def test_server_log_holds_no_search_text_or_note(
     assert "GET /notes HTTP/1.1" in log
     for secret in ("Geheim", "Neutitel", "Neuinhalt", "Suchwort"):
         assert secret not in log
+
+
+def test_sqlalchemy_debug_log_holds_no_note(caplog: pytest.LogCaptureFixture) -> None:
+    # SQLAlchemy keeps its own logger at WARNING, so the root level alone shows nothing.
+    caplog.set_level(logging.DEBUG, logger="sqlalchemy.engine")
+
+    with TestClient(create_app(), headers=AUTH_HEADERS) as client:
+        _add(client, "Geheimtitel", "Geheiminhalt")
+        assert _titles(client, q="Geheim") == ["Geheimtitel"]
+
+    assert "SELECT" in caplog.text
+    assert "Geheim" not in caplog.text
+
+
+def test_websocket_log_line_holds_no_search_text(caplog: pytest.LogCaptureFixture) -> None:
+    caplog.set_level(logging.INFO, logger="uvicorn.error")
+
+    # The line uvicorn writes for a WebSocket request when a WebSocket library is installed.
+    logging.getLogger("uvicorn.error").info(
+        '%s - "WebSocket %s" 403', "127.0.0.1:50000", "/notes?q=Suchwort"
+    )
+
+    assert '"WebSocket /notes" 403' in caplog.text
+    assert "Suchwort" not in caplog.text
