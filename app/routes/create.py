@@ -2,7 +2,7 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends
 
 from app.models import Note, NoteCreate
 from app.store import NoteStore, get_store
@@ -17,4 +17,4 @@ router = APIRouter()
 )
 def create_note(data: NoteCreate, store: Annotated[NoteStore, Depends(get_store)]) -> Note:
     """Create a note from the request body."""
-    raise HTTPException(status_code=501, detail="Creating notes is not implemented yet")
+    return store.add(data)
