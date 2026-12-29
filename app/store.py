@@ -14,6 +14,7 @@ from sqlalchemy import (
     delete,
     event,
     func,
+    or_,
     select,
     update,
 )
@@ -61,9 +62,17 @@ def _has_tag(tags_json: str, tag: str) -> bool:
     return tag in json.loads(tags_json)
 
 
+def _contains_ignoring_case(text: str, part: str) -> bool:
+    return part.casefold() in text.casefold()
+
+
 def _prepare_connection(dbapi_connection: Any, connection_record: object) -> None:
     # SQLite's own JSON functions cut a text off at a NUL character, so tags are compared here.
     dbapi_connection.create_function("has_tag", 2, _has_tag, deterministic=True)
+    # SQLite's LIKE and lower() fold ASCII only, so the search folds case here.
+    dbapi_connection.create_function(
+        "contains_ignoring_case", 2, _contains_ignoring_case, deterministic=True
+    )
     # Overwrite deleted and replaced content with zeros instead of leaving it in the file.
     cursor = dbapi_connection.cursor()
     cursor.execute("PRAGMA secure_delete=ON")
@@ -107,17 +116,30 @@ class NoteStore:
 
     # The method name hides the built-in `list` inside this class, hence `builtins.list`.
     def list(
-        self, tag: str | None = None, limit: int | None = None, offset: int = 0
+        self,
+        tag: str | None = None,
+        limit: int | None = None,
+        offset: int = 0,
+        q: str | None = None,
     ) -> builtins.list[Note]:
         """Return the notes ordered by id, optionally only those carrying `tag`.
 
-        `offset` and `limit` apply after the tag filter; no `limit` returns all of them.
+        `q` keeps the notes whose title or content contains it, ignoring case; every
+        character stands for itself, and an empty `q` filters nothing.
+        `offset` and `limit` apply after both filters; no `limit` returns all of them.
         """
         if offset > _MAX_INTEGER:
             return []
         query = select(_NoteRow).order_by(_NoteRow.id).offset(max(offset, 0))
         if tag is not None:
             query = query.where(func.has_tag(_NoteRow.tags, tag))
+        if q:
+            query = query.where(
+                or_(
+                    func.contains_ignoring_case(_NoteRow.titel, q),
+                    func.contains_ignoring_case(_NoteRow.inhalt, q),
+                )
+            )
         if limit is not None:
             query = query.limit(min(max(limit, 0), _MAX_INTEGER))
         with self._session() as session:

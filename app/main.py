@@ -1,7 +1,9 @@
 """Application factory and the module-level `app` that uvicorn starts."""
 
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
+from typing import Any
 
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
@@ -14,6 +16,34 @@ from app.errors import database_error_handler, validation_error_handler
 from app.models import MAX_BODY_BYTES
 from app.routes import create, list_notes, note_by_id
 from app.store import NoteStore
+
+
+def _without_query(value: Any) -> Any:
+    """Remove the query string from a request target or an ASGI scope."""
+    if isinstance(value, str) and value.startswith("/"):
+        return value.partition("?")[0]
+    if isinstance(value, dict) and "query_string" in value:
+        return {**value, "query_string": b""}
+    return value
+
+
+def _hide_query(record: logging.LogRecord) -> bool:
+    if isinstance(record.args, tuple):
+        record.args = tuple(_without_query(value) for value in record.args)
+    return True
+
+
+def _drop_debug(record: logging.LogRecord) -> bool:
+    return record.levelno > logging.DEBUG
+
+
+# A query string can hold personal data such as the search text. uvicorn writes it to the
+# access log, to the line about a WebSocket request and, at trace level, with the whole
+# scope. Filters stay in place when uvicorn or a --log-config file sets up logging again.
+for _name in ("uvicorn.access", "uvicorn.error", "uvicorn.asgi"):
+    logging.getLogger(_name).addFilter(_hide_query)
+# At debug level SQLAlchemy logs every row it reads, with title and content.
+logging.getLogger("sqlalchemy.engine.Engine").addFilter(_drop_debug)
 
 
 def create_app(settings: Settings | None = None) -> FastAPI:
