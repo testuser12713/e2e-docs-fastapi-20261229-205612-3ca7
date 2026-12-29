@@ -2,10 +2,10 @@
   "$schema": "http://cyclonedx.org/schema/bom-1.7.schema.json",
   "bomFormat": "CycloneDX",
   "specVersion": "1.7",
-  "serialNumber": "urn:uuid:bf9f8e75-a963-4219-8320-bc0e3352faa5",
+  "serialNumber": "urn:uuid:4afa4521-51f3-46d3-97de-29eb667ed9f7",
   "version": 1,
   "metadata": {
-    "timestamp": "2026-12-29T20:11:21Z",
+    "timestamp": "2026-12-29T20:51:01Z",
     "tools": {
       "components": [
         {
@@ -227,6 +227,27 @@
           "license": {
             "name": "MIT"
           }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "greenlet",
+      "version": "3.5.6",
+      "purl": "pkg:pypi/greenlet@3.5.6",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "expression": "MIT AND PSF-2.0"
         }
       ]
     },
@@ -544,6 +565,29 @@
         {
           "license": {
             "name": "BSD-3-Clause"
+          }
+        }
+      ]
+    },
+    {
+      "type": "library",
+      "name": "SQLAlchemy",
+      "version": "2.0.59",
+      "purl": "pkg:pypi/sqlalchemy@2.0.59",
+      "properties": [
+        {
+          "name": "office-crew:source",
+          "value": "installed"
+        },
+        {
+          "name": "office-crew:location:0:path",
+          "value": "/requirements.txt"
+        }
+      ],
+      "licenses": [
+        {
+          "license": {
+            "name": "MIT"
           }
         }
       ]
